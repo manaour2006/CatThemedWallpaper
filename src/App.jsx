@@ -70,54 +70,14 @@ export default function App() {
   const [shuffle, setShuffle] = useStored('shuffle', false)
   const [playing, setPlaying] = useState(false)
   const musicAudio = useRef(null)
-  const audioGraph = useRef(null)
-  const desktopRef = useRef(null)
   const currentTrack = playlist[trackIndex]
 
   useEffect(() => {
     const player = musicAudio.current
-    if (!player) return
-    player.volume = 0.65
-    return () => {
-      audioGraph.current?.context.close()
-      audioGraph.current = null
-    }
+    if (player) player.volume = 0.65
   }, [])
-
-  useEffect(() => {
-    if (!playing || !audioGraph.current) return
-    const desktop = desktopRef.current
-    const { analyser } = audioGraph.current
-    const bins = new Uint8Array(analyser.frequencyBinCount)
-    function sample() {
-      analyser.getByteFrequencyData(bins)
-      const bass = Math.max(bins[1], bins[2], bins[3]) / 255
-      desktop?.style.setProperty('--pulse', Math.max(0, (bass - 0.4) / 0.6))
-    }
-    const timer = setInterval(sample, 65)
-    return () => {
-      clearInterval(timer)
-      desktop?.style.removeProperty('--pulse')
-    }
-  }, [playing, trackIndex])
 
   const { unlocks, unlock, notify, message } = useSecrets(night, playing, now.getHours(), setTheme)
-
-  const ensureAudioGraph = useCallback(async () => {
-    const player = musicAudio.current
-    if (!player) return
-    if (!audioGraph.current && window.AudioContext) {
-      const context = new AudioContext()
-      const analyser = context.createAnalyser()
-      analyser.fftSize = 1024
-      analyser.smoothingTimeConstant = 0.48
-      context.createMediaElementSource(player).connect(analyser).connect(context.destination)
-      audioGraph.current = { context, analyser }
-    }
-    if (audioGraph.current?.context.state === 'suspended') {
-      await audioGraph.current.context.resume()
-    }
-  }, [])
 
   const playTrack = useCallback(
     async (index) => {
@@ -131,7 +91,6 @@ export default function App() {
         player.load()
       }
       try {
-        await ensureAudioGraph()
         await player.play()
         notify(`♪ ${song.title} · ${song.artist}`)
       } catch {
@@ -139,7 +98,7 @@ export default function App() {
         notify('Unable to play track.')
       }
     },
-    [ensureAudioGraph, notify, setTrackIndex],
+    [notify, setTrackIndex],
   )
 
   const toggleMusic = useCallback(async () => {
@@ -155,14 +114,13 @@ export default function App() {
       player.load()
     }
     try {
-      await ensureAudioGraph()
       await player.play()
       notify(`♪ ${currentTrack.title} · ${currentTrack.artist}`)
     } catch {
       setPlaying(false)
       notify('Unable to play track.')
     }
-  }, [currentTrack, ensureAudioGraph, notify])
+  }, [currentTrack, notify])
 
   const skipTrack = useCallback(
     (direction) => {
@@ -263,7 +221,6 @@ export default function App() {
   return (
     <DesktopContext.Provider value={desktop}>
       <main
-        ref={desktopRef}
         data-weather={weather}
         data-theme={theme}
         data-idle="false"
