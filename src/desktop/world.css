@@ -1,0 +1,240 @@
+.desktop[data-theme="aurora"] .desktop-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 49%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(97deg, transparent 0 6px, #67ffe90d 6px 10px, transparent 10px 16px),
+    radial-gradient(ellipse 68% 105% at 46% -20%, transparent 53%, #32f3c2a3 64%, transparent 73%),
+    radial-gradient(ellipse 78% 118% at 70% -30%, transparent 52%, #ba79ff85 64%, transparent 76%);
+  mask-image: linear-gradient(black 60%, transparent);
+  mix-blend-mode: screen;
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desktop[data-theme="aurora"] .desktop-stage:has(.scenery[data-paused="false"])::before {
+    animation: aurora 9s ease-in-out alternate infinite;
+  }
+}
+@keyframes aurora {
+  from { transform: scale(1.08, .87); opacity: .79; }
+  to { transform: scale(1.25, 1.12); opacity: 1; }
+}
+.desktop[data-idle="true"] :is(.app-window, .desktop-shortcuts, .taskbar, .desktop-actions, .email-note, .wish) {
+  visibility: hidden;
+}
+.desktop[data-idle="true"] { grid-template-rows: 100% 0; padding: 0; }
+.wake { position: fixed; inset: 0; z-index: 99; border: 0; background: transparent; cursor: none; }
+.discovery {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--taskbar-height) + 1rem);
+  padding: .8rem 1rem;
+  z-index: 40;
+  color: #fff9ce;
+  background: #26315a;
+  border: 2px solid var(--border); border-radius: 5px; display: flex; gap: .55rem; align-items: center;
+  box-shadow: 4px 4px #11172b69;
+  pointer-events: none;
+}
+.desktop:has(.app-terminal.active.maximized) .discovery { bottom: 4px; padding: .45rem; }
+.app-settings, .app-system { --preferred-width: 34rem; }
+.app-gallery { --preferred-width: 37rem; }
+.preferences { display: grid; gap: .6rem; }
+.preferences h3 { margin: .5rem 0 0; }
+.preferences label { display: flex; align-items: center; gap: .5rem; }
+.preferences select { margin-left: auto; max-width: 60%; font: inherit; padding: .3rem; color: var(--ink); background: var(--paper); border: 2px solid var(--outline); border-radius: 4px; }
+.preferences input { accent-color: var(--bar); }
+.gallery { display: grid; gap: .8rem; }
+.gallery img { width: 100%; height: 44dvh; object-fit: contain; background: #11192b; border: 2px solid var(--border); border-radius: 5px; }
+.gallery .window-actions { align-items: center; justify-content: space-between; }
+.ticket { letter-spacing: .12em; font-weight: bold; padding-bottom: .4rem; border-bottom: 2px dashed var(--muted); }
+.study-link { margin-bottom: .6rem; }
+.architecture h2 { margin-top: 1rem; }
+.architecture h3 { margin-bottom: 0; }
+.architecture p { margin: .55rem 0; }
+.diagram {
+  padding: .8rem;
+  background-color: #101e39;
+  background-image: radial-gradient(#8294be47 1px, transparent 1px);
+  background-size: 12px 12px;
+  border: 2px solid var(--border); border-radius: 5px;
+  color: #dae5ff;
+}
+.diagram > div { display: flex; justify-content: center; flex-wrap: wrap; gap: .3rem; position: relative; }
+.diagram > div + div { margin-top: 1.25rem; }
+.diagram > div + div::before {
+  content: "";
+  position: absolute;
+  top: -1.25rem;
+  height: 1.25rem;
+  border-left: 2px solid #92b1ed;
+}
+.diagram .bevel[aria-pressed="true"] { background: #bdf7cf; color: #132a32; }
+.diagram p { margin: .8rem 0 0; min-height: 3em; }
+.terminal-pane a { color: #a2e5ff; }
+.terminal-pane[data-matrix="true"] { isolation: isolate; position: relative; background: linear-gradient(140deg, #041911, #071d19); color: #8fff9e; }
+.matrix-rain { position: absolute; inset: 0; display: flex; justify-content: space-around; overflow: hidden; z-index: -1; }
+.matrix-rain i { writing-mode: vertical-rl; text-orientation: upright; opacity: .18; font-style: normal; text-shadow: 0 0 4px #70ffae; animation: code-fall 4s linear infinite; }
+@keyframes code-fall { from { transform: translateY(-70%); } to { transform: translateY(100%); } }
+
+.scenery .meteor {
+  pointer-events: auto;
+  padding: 0;
+  border: 0;
+  visibility: hidden;
+  animation: wish-star 23s linear 7s infinite;
+}
+.meteor::before { content: ""; position: absolute; inset: -14px 0; }
+@keyframes wish-star {
+  0% { visibility: visible; opacity: 0; transform: rotate(-20deg); }
+  2%, 9% { opacity: 1; }
+  12% { opacity: 0; transform: translate(-34vw, 12vw) rotate(-20deg); visibility: visible; }
+  12.1%, 100% { visibility: hidden; }
+}
+.meteor .pixel-icon { position: absolute; left: -.75rem; top: -.65rem; filter: drop-shadow(0 0 .4rem #ffda72); }
+.scenery .meteor:hover { animation-play-state: paused; }
+.wish {
+  pointer-events: auto;
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  width: min(90%, 30rem);
+  padding: .5rem;
+  background: var(--surface);
+
+  gap: .4rem;
+}
+.wish input { flex: 1; min-width: 0; padding: .4rem; border-radius: 3px; border: 2px solid var(--outline); color: var(--ink); background: var(--paper); }
+.ufo {
+  /* Keep the visitor in the band of sky above the desktop windows. */
+  position: absolute;
+  top: 1.1%;
+  left: 50%;
+  width: clamp(78px, 12dvh, 158px);
+  aspect-ratio: 5 / 3;
+  translate: -50% 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #a7eaff80) drop-shadow(0 5px 8px #3cdce659);
+}
+.ufo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+  background: url('/images/flyby.png') 0 0 / 1200% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scenery[data-paused="false"] .ufo { animation: flyby 8.5s both; }
+  .scenery[data-paused="false"] .ufo::before { animation: pilot 1.8s steps(12) infinite; }
+}
+@keyframes pilot { to { background-position: calc(100% * 12 / 11) 0; } }
+@keyframes flyby {
+  0% { transform: translate(65vw, 1vh); animation-timing-function: ease-out; }
+  37% { transform: translate(5vw, 0); }
+  48% { transform: translate(1vw, 1.2vh); }
+  58% { transform: translate(-2vw, 0); }
+  66% { transform: translate(-5vw, .8vh); animation-timing-function: ease-in; }
+  100% { transform: translate(-65vw, -4vh); }
+}
+.desktop-stage:not(:has(.app-window.active)) .ufo,
+.desktop[data-idle="true"] .ufo { top: 16%; width: clamp(96px, 17dvh, 184px); }
+@media (min-width: 681px) {
+  /* Keep the five-tap flyby trigger clear of the welcome title bar. */
+  .desktop-stage:has(.app-welcome.active) .sky-button.moon { left: 78%; top: 3%; width: clamp(34px, 4vw, 62px); }
+}
+@media (min-width: 681px) and (max-width: 1023px) and (orientation: landscape) {
+  .desktop-stage:has(.app-welcome.active) .sky-button.moon { left: 81%; top: 1%; }
+}
+@media (max-width: 680px) {
+  .scenery .ufo { width: clamp(70px, 24vw, 112px); top: 66%; }
+  .desktop-stage:not(:has(.app-window.active)) .ufo { top: 35%; width: clamp(80px, 25vw, 112px); }
+}
+
+.scenery .rail-cat[data-perched="true"] {
+  left: var(--ledge-x);
+  top: var(--ledge-y);
+  animation: climb .65s ease-out;
+}
+@keyframes climb { from { transform: translateY(52vh); } 80% { transform: translateY(-2rem); } }
+.rail-cat .mochi-ball, .chase-light {
+  pointer-events: none;
+  position: absolute;
+  right: -6em;
+  bottom: 1em;
+  width: 6em;
+  height: 6em;
+  --size: 7em;
+  animation: ball 1.7s ease-out both;
+}
+@keyframes ball {
+  from { transform: translate(15vw, -32vh); }
+  40% { transform: translate(4vw, 0); }
+  65% { transform: translate(1vw, -7vh); }
+  to { transform: none; }
+}
+.rail-cat[data-chasing="true"] { animation: hunt 5.3s ease-in-out; }
+.chase-light { width: 2em; height: 2em; bottom: 115%; background: #faff89; box-shadow: 0 0 8px yellow; animation: dart 1s alternate infinite; }
+@keyframes hunt { 40% { left: 68%; bottom: 14%; } 70% { left: 53%; bottom: 9%; } }
+@keyframes dart { to { transform: translate(-23em, 4em); } }
+@media (min-width: 681px) {
+  .app-window:not(.maximized) { resize: both; overflow: hidden; max-width: 100%; min-width: min(23rem, 90%); }
+  .app-window.maximized { width: 100% !important; height: 100% !important; }
+  .app-window:not(.maximized) .window-content { padding-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix-rain i, .desktop .scenery .local-train, .desktop .scenery .rail-cat[data-perched] { animation: none; }
+  .desktop .scenery .meteor { visibility: visible; opacity: .8; top: 6%; transform: rotate(-20deg); }
+}
+
+.signal input, .signal output { display: block; width: 100%; margin: 1rem 0; }
+.signal output { padding: 1rem; color: #bdf7cf; background: repeating-linear-gradient(to right, #181b30 0 8px, #23294a 8px 10px); border: 2px solid var(--border); border-radius: 4px; }
+.signal button:disabled { opacity: .55; cursor: default; }
+.desktop:is([data-toy="feed"], [data-toy="ball"]) .fields { pointer-events: none; }
+.desktop:is([data-toy="feed"], [data-toy="ball"]) .rail-cat { z-index: 17; }
+.desktop .scenery:has(.wish) .wish { z-index: 18; }
+.diagram .diagram-layer { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .6rem; }
+.diagram-layer button { position: relative; overflow-wrap: anywhere; padding: .4rem .2rem; }
+.diagram .diagram-layer + .diagram-layer::before { display: none; }
+.diagram .diagram-layer:not(:first-child) button::before,
+.diagram .diagram-layer:has(+ .diagram-layer) button::after {
+  content: "";
+  position: absolute;
+  height: .67rem;
+  left: 50%;
+  width: 1px;
+  border-left: 1px solid #92b1ed;
+  pointer-events: none;
+}
+.diagram .diagram-layer:not(:first-child) button::before { bottom: 100%; }
+.diagram .diagram-layer:has(+ .diagram-layer) button::after { top: 100%; }
+.diagram .diagram-layer:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  top: -.65rem;
+  left: 16%;
+  right: 16%;
+  border-top: 1px solid #92b1ed;
+}
+
+@media (max-width: 680px) {
+  :root { font-size: min(calc(13px * var(--scale, 1)), 16px); }
+  .desktop .sky-button { top: calc(var(--shelf) * .72 - 15px); }
+  .scenery .meteor { left: 61%; top: 7%; }
+
+  .desktop .scenery .wish { top: 1rem; }
+  .discovery { max-width: calc(100vw - 2rem); font-size: .85rem; padding: .6rem .7rem; }
+  .preferences, .architecture { padding: .65rem; }
+  .diagram { padding: .45rem; }
+  .diagram .diagram-layer { gap: .25rem; }
+}
+
+@media (max-width: 680px), (max-height: 460px) {
+  .desktop:has(.app-work.active, .app-resume.active, .app-terminal.active) .discovery {
+    bottom: 4px;
+    padding: .45rem;
+    max-height: calc(var(--taskbar-height) - 8px);
+  }
+}

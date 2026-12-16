@@ -1,0 +1,108 @@
+.desktop[data-weather="blossom"] {
+  --bar: #b94f7c;
+  --bar-edge: #833967;
+  --bar-light: #fc99bc;
+  --surface: #fff1ec;
+  --shade: #eac4c8;
+  --wash: #ffd2df;
+  --paper: #fffaf2;
+  --link: #893661;
+  --selection: #8a385d;
+}
+.desktop[data-weather="rain"] {
+  --bar: #3c678e;
+  --bar-light: #84b8da;
+  --bar-edge: #294469;
+  --selection: #295477;
+  --link: #265076;
+  --surface: #edf4f4;
+  --paper: #fafaff;
+  --shade: #b1c7d4;
+  --wash: #c5e6ef;
+}
+.desktop.night {
+  color-scheme: dark;
+  --ink: #f7f0ff;
+  --muted: #c3c3eb;
+  --surface: #252441;
+  --light: #504a73;
+  --paper: #343359;
+  --shade: #171932;
+  --edge-dark: #07071a;
+  --edge-light: #817fa9;
+  --outline: #6b6597;
+  --border: #0c0c22;
+  --selection: #584d9e;
+  --link: #c8c4ff;
+  --wash: #484276;
+  --bar: #5d50a4;
+  --bar-light: #9585fa;
+  --bar-edge: #372f71;
+  --float: 5px 6px 0 #070820ad, 0 0 0 1px #c8d4ff5e;
+}
+.night[data-weather="blossom"] { --bar: #963e73; --bar-edge: #722953; --bar-light: #ee93be; --surface: #332542; --wash: #653a63; --selection: #973f78; --link: #ffc4e6; }
+.night[data-weather="rain"] { --bar: #305379; --bar-light: #6d99bd; --bar-edge: #20365a; --surface: #192a43; --wash: #325077; }
+.desktop[data-theme="aurora"] { --bar: #316478; --bar-light: #70e9d8; --bar-edge: #13435b; --selection: #285c70; --link: #89f8da; }
+.night .weather-toggle[aria-pressed=true] { border-color: var(--bar-light); }
+.night .desktop-stage { background-color: #071540; background-image: url('/images/midnight-railway.webp'); }
+.night .pixel-icon:not(.icon-person) { filter: drop-shadow(0 1px 0 #a7bef059); }
+.night .shortcut .pixel-icon { filter: drop-shadow(0 1px #9c99d8) drop-shadow(0 3px 5px #07072c); }
+
+.scenery { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+.star, .firefly, .meteor, .cloud { position: absolute; }
+.star { width: 2px; height: 2px; background: #fff; box-shadow: 0 0 5px #94cbff; animation: sparkle infinite; }
+.star:nth-child(4n) { box-shadow: 0 0 7px 2px #79bfff, 0 2px #aacfff, 0 -2px #aacfff, 2px 0 #aacfff, -2px 0 #aacfff; }
+@keyframes sparkle { 0%, 70%, 100% { opacity: .14; } 40% { opacity: 1; } }
+.meteor {
+  left: 64%;
+  top: 2%;
+  width: 10vw;
+  height: 2px;
+  background: linear-gradient(90deg, white, transparent);
+  opacity: 0;
+}
+.firefly { width: 4px; height: 4px; background: #fffbd2; box-shadow: 0 0 2px 1px #fff16a, 0 0 9px 3px #c4ff2b94; animation: flicker infinite; }
+@keyframes flicker {
+  0%, 100% { transform: translate(0, 0); opacity: .1; }
+  25% { opacity: 1; }
+  48% { transform: translate(14px, -20px); opacity: .2; }
+  75% { transform: translate(-7px, -10px); opacity: .9; }
+}
+.cloud {
+  top: 15%;
+  width: clamp(90px, 12vw, 220px);
+  --high: #fffbe6;
+  --mid: #d8eeff;
+  --low: #abcffb;
+  aspect-ratio: 5;
+  background: linear-gradient(var(--high) 0 55%, var(--mid) 55% 83%, var(--low) 83%);
+  opacity: .87;
+  clip-path: polygon(0 92%,11% 92%,11% 76%,19% 76%,19% 62%,24% 62%,24% 47%,35% 47%,35% 58%,40% 58%,40% 32%,45% 32%,45% 13%,50% 13%,50% 3%,59% 3%,59% 20%,64% 20%,64% 43%,69% 43%,69% 64%,77% 64%,77% 55%,83% 55%,83% 75%,91% 75%,91% 88%,100% 88%,100% 100%,0 100%);
+  animation: drift 145s linear -33s infinite;
+}
+.cloud::before, .cloud::after {
+  content: "";
+  position: absolute;
+  background: var(--high);
+  height: 12%;
+  width: 25%;
+  top: 50%;
+  left: 19%;
+  box-shadow: 2vw -5px var(--high), 3vw 4px var(--mid), 4vw 9px var(--low), 1vw 12px var(--mid);
+}
+.cloud::after { left: 60%; top: 65%; }
+.night .cloud { --high: #b7a5ff; --mid: #706ee2; --low: #453aaa; opacity: .48; }
+.night .scenery[data-rain="true"] .cloud { --high: #8690c5; --mid: #4b5797; --low: #28396c; opacity: .67; }
+.cloud.distant { top: 29%; width: 8vw; animation-duration: 195s; animation-delay: -156s; }
+@keyframes drift { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+
+@media (max-width: 680px) {
+  .firefly:nth-child(even) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop .scenery *, .desktop .scenery *::before { animation: none; }
+  .cloud { left: 17%; }
+  .cloud.distant { left: 76%; }
+
+}

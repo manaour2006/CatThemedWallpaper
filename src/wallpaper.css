@@ -1,0 +1,111 @@
+.wallpaper-app[data-idle="true"] {
+  --taskbar-height: 0px;
+}
+
+.wallpaper-app[data-idle="true"] .taskbar,
+.wallpaper-app[data-idle="true"] .mochi-drawer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.wallpaper-app[data-idle="true"] :is(.desktop-actions, .wish) {
+  visibility: visible;
+}
+
+.wallpaper-actions {
+  align-items: stretch;
+}
+
+.quick-button {
+  flex: 0 0 auto;
+  padding-inline: .6rem;
+  --size: 1.35rem;
+}
+
+.mochi-drawer {
+  width: min(24rem, 94vw);
+}
+
+.mochi-panel {
+  flex: 1;
+  display: grid;
+  gap: .55rem;
+  padding: .75rem;
+  overflow: auto;
+  font-size: .88rem;
+}
+
+.mochi-status {
+  display: grid;
+  gap: .15rem;
+  padding-bottom: .45rem;
+  border-bottom: 2px dashed var(--shade);
+}
+
+.mochi-status span,
+.panel-tip {
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+.panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.panel-row select {
+  max-width: 58%;
+  font: inherit;
+  padding: .25rem .35rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--outline);
+  border-radius: 4px;
+}
+
+.panel-check {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.panel-check input {
+  accent-color: var(--bar);
+}
+
+.panel-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+}
+
+.zen-restore {
+  position: fixed;
+  right: .65rem;
+  bottom: .65rem;
+  z-index: 50;
+  width: 2.35rem;
+  min-height: 2.35rem;
+  padding: 0;
+  opacity: .22;
+  transition: opacity .2s ease;
+  --size: 1.35rem;
+}
+
+.zen-restore:hover,
+.zen-restore:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 680px) {
+  .quick-button span {
+    display: none;
+  }
+  .quick-button {
+    width: 2.35rem;
+    padding-inline: 0;
+  }
+}
