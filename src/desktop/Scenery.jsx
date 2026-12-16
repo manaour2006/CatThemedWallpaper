@@ -34,8 +34,11 @@ const reactions = [
 ]
 
 function Cat({ mode, setMode, paused, rain, playing }) {
-  const { toy, pet, pets, active, idle, weather, toggleMusic } = useContext(DesktopContext)
+  const { toy, pet, pets, active, idle, weather, toggleMusic, openMenu } = useContext(DesktopContext)
   const cat = useRef(null)
+  const tapTimer = useRef(null)
+  const lastTap = useRef(0)
+  useEffect(() => () => clearTimeout(tapTimer.current), [])
   const [cycle, setCycle] = useState(0)
   const [perched, setPerched] = useState(false)
   const [chasing, setChasing] = useState(false)
@@ -135,11 +138,26 @@ function Cat({ mode, setMode, paused, rain, playing }) {
 
   const label = mode === 'sleep' ? 'Wake cat' : mode === 'follow' ? 'Stop following' : playing ? 'Pause music' : 'Play music'
   return (
-    <button ref={cat} className="rail-cat" data-coat={coat.id} data-mode={mode} data-perched={perched} data-chasing={chasing} aria-label={label} title={`Mochi · ${coat.label}. ${playing ? 'Click to pause music' : 'Click to play music'}`}
+    <button ref={cat} className="rail-cat" data-coat={coat.id} data-mode={mode} data-perched={perched} data-chasing={chasing} aria-label={label} title={`Mochi · ${coat.label}. Click to ${playing ? 'pause' : 'play'} music · Double-tap for menu`}
       onClick={() => {
-        if (mode !== 'walk') setMode('walk')
-        else pet('pet')
-        toggleMusic?.()
+        const now = performance.now()
+        if (now - lastTap.current < 280) {
+          clearTimeout(tapTimer.current)
+          tapTimer.current = null
+          lastTap.current = 0
+          const rect = cat.current.getBoundingClientRect()
+          openMenu?.({ left: rect.left + rect.width / 2, top: rect.top })
+          return
+        }
+        lastTap.current = now
+        clearTimeout(tapTimer.current)
+        tapTimer.current = setTimeout(() => {
+          tapTimer.current = null
+          lastTap.current = 0
+          if (mode !== 'walk') setMode('walk')
+          else pet('pet')
+          toggleMusic?.()
+        }, 260)
       }}>
       {toy?.action === 'ball' && <span className="mochi-ball"><PixelIcon name="ball" /></span>}
       {chasing && <span className="chase-light" />}

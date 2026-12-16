@@ -221,6 +221,10 @@ export default function App() {
     [notify],
   )
 
+  const openMenu = useCallback((position) => {
+    setContext(position)
+  }, [])
+
   const desktop = {
     theme,
     setTheme,
@@ -240,6 +244,7 @@ export default function App() {
     setCatMode,
     catchFish,
     openApp,
+    openMenu,
     toggleMusic,
     active: null,
     idle: false,
@@ -266,11 +271,6 @@ export default function App() {
         <div
           className="desktop-stage"
           ref={stage}
-          onContextMenu={(event) => {
-            if (event.target.closest('.desktop-actions')) return
-            event.preventDefault()
-            setContext({ left: event.clientX, top: event.clientY })
-          }}
         >
           {context && (
             <nav
