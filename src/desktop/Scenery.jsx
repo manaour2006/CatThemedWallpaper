@@ -34,7 +34,7 @@ const reactions = [
 ]
 
 function Cat({ mode, setMode, paused, rain, playing }) {
-  const { toy, pet, pets, active, idle, weather } = useContext(DesktopContext)
+  const { toy, pet, pets, active, idle, weather, toggleMusic } = useContext(DesktopContext)
   const cat = useRef(null)
   const [cycle, setCycle] = useState(0)
   const [perched, setPerched] = useState(false)
@@ -133,12 +133,13 @@ function Cat({ mode, setMode, paused, rain, playing }) {
     return () => window.removeEventListener('pointermove', follow)
   }, [mode])
 
-  const label = mode === 'sleep' ? 'Wake cat' : mode === 'follow' ? 'Stop following' : 'Pet cat'
+  const label = mode === 'sleep' ? 'Wake cat' : mode === 'follow' ? 'Stop following' : playing ? 'Pause music' : 'Play music'
   return (
-    <button ref={cat} className="rail-cat" data-coat={coat.id} data-mode={mode} data-perched={perched} data-chasing={chasing} aria-label={label} title={`Mochi · ${coat.label}. ${label}`}
+    <button ref={cat} className="rail-cat" data-coat={coat.id} data-mode={mode} data-perched={perched} data-chasing={chasing} aria-label={label} title={`Mochi · ${coat.label}. ${playing ? 'Click to pause music' : 'Click to play music'}`}
       onClick={() => {
         if (mode !== 'walk') setMode('walk')
         else pet('pet')
+        toggleMusic?.()
       }}>
       {toy?.action === 'ball' && <span className="mochi-ball"><PixelIcon name="ball" /></span>}
       {chasing && <span className="chase-light" />}

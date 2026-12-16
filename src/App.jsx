@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import WeatherControls from './desktop/WeatherControls'
 import PixelIcon from './desktop/PixelIcon'
 import Scenery from './desktop/Scenery'
+import { playlist } from './desktop/playlist'
 import { DesktopContext, useSecrets, useStored } from './desktop/preferences'
 import './desktop/desktop.css'
 import './desktop/scenery.css'
@@ -63,6 +64,115 @@ export default function App() {
     }
   }
 
+  const [storedTrack, setTrackIndex] = useStored('track', 0)
+  const trackIndex =
+    Number.isInteger(storedTrack) && storedTrack >= 0 && storedTrack < playlist.length ? storedTrack : 0
+  const [shuffle, setShuffle] = useStored('shuffle', false)
+  const [playing, setPlaying] = useState(false)
+  const musicAudio = useRef(null)
+  const audioGraph = useRef(null)
+  const desktopRef = useRef(null)
+  const currentTrack = playlist[trackIndex]
+
+  useEffect(() => {
+    const player = musicAudio.current
+    if (!player) return
+    player.volume = 0.65
+    return () => {
+      audioGraph.current?.context.close()
+      audioGraph.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!playing || !audioGraph.current) return
+    const desktop = desktopRef.current
+    const { analyser } = audioGraph.current
+    const bins = new Uint8Array(analyser.frequencyBinCount)
+    function sample() {
+      analyser.getByteFrequencyData(bins)
+      const bass = Math.max(bins[1], bins[2], bins[3]) / 255
+      desktop?.style.setProperty('--pulse', Math.max(0, (bass - 0.4) / 0.6))
+    }
+    const timer = setInterval(sample, 65)
+    return () => {
+      clearInterval(timer)
+      desktop?.style.removeProperty('--pulse')
+    }
+  }, [playing, trackIndex])
+
+  const { unlocks, unlock, notify, message } = useSecrets(night, playing, now.getHours(), setTheme)
+
+  const ensureAudioGraph = useCallback(async () => {
+    const player = musicAudio.current
+    if (!player) return
+    if (!audioGraph.current && window.AudioContext) {
+      const context = new AudioContext()
+      const analyser = context.createAnalyser()
+      analyser.fftSize = 1024
+      analyser.smoothingTimeConstant = 0.48
+      context.createMediaElementSource(player).connect(analyser).connect(context.destination)
+      audioGraph.current = { context, analyser }
+    }
+    if (audioGraph.current?.context.state === 'suspended') {
+      await audioGraph.current.context.resume()
+    }
+  }, [])
+
+  const playTrack = useCallback(
+    async (index) => {
+      const player = musicAudio.current
+      if (!player) return
+      const nextIndex = ((index % playlist.length) + playlist.length) % playlist.length
+      const song = playlist[nextIndex]
+      setTrackIndex(nextIndex)
+      if (player.getAttribute('src') !== song.src) {
+        player.setAttribute('src', song.src)
+        player.load()
+      }
+      try {
+        await ensureAudioGraph()
+        await player.play()
+        notify(`♪ ${song.title} · ${song.artist}`)
+      } catch {
+        setPlaying(false)
+        notify('Unable to play track.')
+      }
+    },
+    [ensureAudioGraph, notify, setTrackIndex],
+  )
+
+  const toggleMusic = useCallback(async () => {
+    const player = musicAudio.current
+    if (!player) return
+    if (!player.paused) {
+      player.pause()
+      notify(`Paused · ${currentTrack.title}`)
+      return
+    }
+    if (player.getAttribute('src') !== currentTrack.src) {
+      player.setAttribute('src', currentTrack.src)
+      player.load()
+    }
+    try {
+      await ensureAudioGraph()
+      await player.play()
+      notify(`♪ ${currentTrack.title} · ${currentTrack.artist}`)
+    } catch {
+      setPlaying(false)
+      notify('Unable to play track.')
+    }
+  }, [currentTrack, ensureAudioGraph, notify])
+
+  const skipTrack = useCallback(
+    (direction) => {
+      const step =
+        shuffle && direction > 0 ? 1 + Math.floor(Math.random() * (playlist.length - 1)) : direction
+      playTrack(trackIndex + step)
+    },
+    [playTrack, shuffle, trackIndex],
+  )
+
   const [catMode, setCatMode] = useState('walk')
   const [context, setContext] = useState(null)
   const actions = useRef(null)
@@ -82,8 +192,6 @@ export default function App() {
     window.addEventListener('resize', positionMenu)
     return () => window.removeEventListener('resize', positionMenu)
   }, [context])
-
-  const { unlocks, unlock, notify, message } = useSecrets(night, false, now.getHours(), setTheme)
 
   const catchFish = useCallback(() => {
     setFish((value) => value + 1)
@@ -145,6 +253,7 @@ export default function App() {
     toggleRainSound,
     catchFish,
     openApp,
+    toggleMusic,
     active: null,
     idle: false,
     midnight: now.getHours() === 0,
@@ -154,6 +263,7 @@ export default function App() {
   return (
     <DesktopContext.Provider value={desktop}>
       <main
+        ref={desktopRef}
         data-weather={weather}
         data-theme={theme}
         data-idle="false"
@@ -189,6 +299,22 @@ export default function App() {
                 if (!event.currentTarget.contains(event.relatedTarget)) setContext(null)
               }}
             >
+              <button type="button" onClick={toggleMusic}>
+                <PixelIcon name={playing ? 'pause' : 'play'} />
+                {playing ? `Pause · ${currentTrack.title}` : `Play · ${currentTrack.title}`}
+              </button>
+              <button type="button" onClick={() => skipTrack(1)}>
+                <PixelIcon name="disc" />
+                Next song
+              </button>
+              <button type="button" onClick={() => skipTrack(-1)}>
+                <PixelIcon name="album" />
+                Previous song
+              </button>
+              <button type="button" onClick={() => setShuffle(!shuffle)}>
+                <PixelIcon name="star" />
+                Shuffle: {shuffle ? 'On' : 'Off'}
+              </button>
               <WeatherControls />
               {rain && (
                 <button type="button" onClick={toggleRainSound}>
@@ -235,9 +361,22 @@ export default function App() {
             rain={rain}
             toggleRain={toggleRain}
             sunset={sunset}
-            playing={false}
+            playing={playing}
           />
         </div>
+
+        <audio
+          ref={musicAudio}
+          src={currentTrack.src}
+          preload="metadata"
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => skipTrack(1)}
+          onError={() => {
+            setPlaying(false)
+            notify('Unable to load track.')
+          }}
+        />
 
         <audio
           ref={rainAudio}
