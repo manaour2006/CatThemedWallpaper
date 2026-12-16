@@ -20,6 +20,18 @@ function useClock() {
   return now
 }
 
+function disposeAudio(audio) {
+  if (!audio) return
+  audio.onplaying = null
+  audio.onpause = null
+  audio.onended = null
+  audio.onerror = null
+  audio.pause()
+  audio.muted = true
+  audio.removeAttribute('src')
+  audio.load()
+}
+
 export default function App() {
   const now = useClock()
   const night = now.getHours() < 6 || now.getHours() >= 18
@@ -49,14 +61,8 @@ export default function App() {
   }
 
   const stopRainAudio = useCallback(() => {
-    const audio = rainAudio.current
-    if (!audio) return
-    audio.pause()
-    audio.muted = true
-    if (audio.hasAttribute('src')) {
-      audio.removeAttribute('src')
-      audio.load()
-    }
+    disposeAudio(rainAudio.current)
+    rainAudio.current = null
     setRainSound(false)
   }, [])
 
@@ -65,16 +71,17 @@ export default function App() {
   }, [rain, stopRainAudio])
 
   async function toggleRainSound() {
-    const audio = rainAudio.current
-    if (!audio) return
-    if (!audio.paused) {
+    if (rainAudio.current) {
       stopRainAudio()
       return
     }
-    audio.muted = false
+    const audio = new Audio('/audio/rain.wav')
+    audio.loop = true
     audio.volume = 0.45
-    audio.setAttribute('src', '/audio/rain.wav')
-    audio.load()
+    audio.onplaying = () => setRainSound(true)
+    audio.onpause = () => setRainSound(false)
+    audio.onerror = () => stopRainAudio()
+    rainAudio.current = audio
     try {
       await audio.play()
     } catch {
@@ -89,42 +96,49 @@ export default function App() {
   const [playing, setPlaying] = useState(false)
   const musicAudio = useRef(null)
   const savedPosition = useRef({ index: trackIndex, time: 0 })
+  const onEndedRef = useRef(() => {})
   const currentTrack = playlist[trackIndex]
 
+  const releaseMusicPlayer = useCallback(() => {
+    disposeAudio(musicAudio.current)
+    musicAudio.current = null
+    setPlaying(false)
+  }, [])
+
   useEffect(() => {
-    const player = musicAudio.current
-    if (player) player.volume = 0.65
     return () => {
-      if (player) {
-        player.pause()
-        player.removeAttribute('src')
-        player.load()
-      }
+      disposeAudio(musicAudio.current)
+      musicAudio.current = null
+      disposeAudio(rainAudio.current)
+      rainAudio.current = null
     }
   }, [])
 
   const { unlocks, unlock, notify, message } = useSecrets(night, playing, now.getHours(), setTheme)
 
-  const releaseMusicPlayer = useCallback(() => {
-    const player = musicAudio.current
-    if (!player) return
-    player.pause()
-    player.muted = true
-    if (player.hasAttribute('src')) {
-      player.removeAttribute('src')
-      player.load()
-    }
-    setPlaying(false)
-  }, [])
-
   const startPlayback = useCallback(
     async (song, index, resumeTime = 0) => {
-      const player = musicAudio.current
-      if (!player) return
-      player.muted = false
+      disposeAudio(musicAudio.current)
+      const player = new Audio()
       player.volume = 0.65
-      player.setAttribute('src', song.src)
-      player.load()
+      player.preload = 'auto'
+      player.onplaying = () => {
+        if (musicAudio.current === player) setPlaying(true)
+      }
+      player.onpause = () => {
+        if (musicAudio.current === player) setPlaying(false)
+      }
+      player.onended = () => {
+        if (musicAudio.current === player) onEndedRef.current()
+      }
+      player.onerror = () => {
+        if (musicAudio.current !== player) return
+        releaseMusicPlayer()
+        notify('Unable to load track.')
+      }
+      player.src = song.src
+      musicAudio.current = player
+
       if (resumeTime > 0) {
         const seek = () => {
           if (Number.isFinite(player.duration) && resumeTime < player.duration) {
@@ -138,8 +152,10 @@ export default function App() {
         savedPosition.current = { index, time: resumeTime }
         notify(`♪ ${song.title} · ${song.artist}`)
       } catch {
-        releaseMusicPlayer()
-        notify('Unable to play track.')
+        if (musicAudio.current === player) {
+          releaseMusicPlayer()
+          notify('Unable to play track.')
+        }
       }
     },
     [notify, releaseMusicPlayer],
@@ -158,8 +174,7 @@ export default function App() {
 
   const toggleMusic = useCallback(async () => {
     const player = musicAudio.current
-    if (!player) return
-    if (!player.paused) {
+    if (player && !player.paused) {
       savedPosition.current = { index: trackIndex, time: player.currentTime || 0 }
       releaseMusicPlayer()
       notify(`Paused · ${currentTrack.title}`)
@@ -178,6 +193,8 @@ export default function App() {
     },
     [playTrack, shuffle, trackIndex],
   )
+
+  onEndedRef.current = () => skipTrack(1)
 
   const [catMode, setCatMode] = useState('walk')
   const [context, setContext] = useState(null)
@@ -369,29 +386,6 @@ export default function App() {
             playing={playing}
           />
         </div>
-
-        <audio
-          ref={musicAudio}
-          muted
-          preload="none"
-          onPlaying={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => skipTrack(1)}
-          onError={(event) => {
-            if (!event.currentTarget.getAttribute('src')) return
-            releaseMusicPlayer()
-            notify('Unable to load track.')
-          }}
-        />
-
-        <audio
-          ref={rainAudio}
-          muted
-          loop
-          preload="none"
-          onPlaying={() => setRainSound(true)}
-          onPause={() => setRainSound(false)}
-        />
 
         {message && (
           <div className="discovery" role="status">
