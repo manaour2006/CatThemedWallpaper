@@ -204,16 +204,20 @@ export default function MochiSprite({ coat, crowned, sleeping, paused, rain, pla
     let previousX = Math.round(cat.getBoundingClientRect().left)
     let facingLeft = false
     function tick() {
-      const x = Math.round(cat.getBoundingClientRect().left)
-      const walking = !sleeping && !reaction && x !== previousX
+      const canWalk = !sleeping && !reaction
+      const x = canWalk ? Math.round(cat.getBoundingClientRect().left) : previousX
+      const walking = canWalk && x !== previousX
       if (walking) facingLeft = x < previousX
       previousX = x
-      drawMochi(ctx, state, frame++, walking, facingLeft)
+      drawMochi(ctx, state, frame, walking, facingLeft)
+      frame += sleeping ? 3 : 1
     }
     function start() {
       clearInterval(timer)
       tick()
-      if (!paused && !reduced.matches && !document.hidden) timer = setInterval(tick, 125)
+      if (!paused && !reduced.matches && !document.hidden) {
+        timer = setInterval(tick, sleeping ? 375 : 125)
+      }
     }
     start()
     reduced.addEventListener('change', start)

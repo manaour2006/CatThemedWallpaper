@@ -47,6 +47,7 @@
   left: 50%;
   transform: translateX(-50%);
   mask-image: linear-gradient(black 79%, #000b 89%, transparent 100%);
+  will-change: translate;
 }
 .summit picture { display: block; height: 100%; }
 .summit img { width: 100%; height: 100%; image-rendering: pixelated; }
@@ -73,8 +74,7 @@
   width: 6%;
   height: 26%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse, #ffa33063, transparent 69%);
-  mix-blend-mode: screen;
+  background: radial-gradient(ellipse, #ffa33055, transparent 69%);
   animation: lamplight 5s steps(4) infinite;
 }
 @media (max-aspect-ratio: 11/10) {
@@ -89,7 +89,6 @@
     radial-gradient(ellipse 9% 6% at 74% 43%, #0009, transparent),
     radial-gradient(ellipse 6% 6% at 26% 39%, #0009, transparent);
   animation: glimmer 4s steps(8) alternate infinite;
-  mix-blend-mode: screen;
   transition: opacity 5s;
 }
 @keyframes glimmer { from { opacity: .16; background-position: 0 0; } to { opacity: .58; background-position: 0 9px; } }
@@ -98,8 +97,8 @@
   .landscape .water-light { opacity: .23; }
 }
 
-.landscape .bough { transform-origin: left 18%; margin: -6px 0 0 -8px; }
-.landscape .meadow { transform-origin: center bottom; width: calc(100% + 26px); left: -13px; }
+.landscape .bough { transform-origin: left 18%; margin: -6px 0 0 -8px; will-change: translate, rotate; }
+.landscape .meadow { transform-origin: center bottom; width: calc(100% + 26px); left: -13px; will-change: translate; }
 .valley-mist, .cloud-shadow {
   position: absolute;
   left: -25%;
@@ -149,7 +148,7 @@
 }
 .cottage[aria-pressed="true"]::after {
   color: #ffdc84;
-  filter: drop-shadow(0 0 1.4em #ff9700) drop-shadow(0 0 2em #ffb355);
+  box-shadow: calc(20 * var(--px)) 0 currentColor, 0 0 1.4em #ff9700, calc(20 * var(--px)) 0 1.4em #ff9700;
   animation: lamplight 8s steps(4) infinite;
   animation-delay: inherit;
 }
