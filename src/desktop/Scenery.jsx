@@ -11,15 +11,15 @@ import { Rainbow, VillageLights } from './Seasons'
 import './weather.css'
 import { mochiCoat } from './mochi'
 
-const stars = Array.from({ length: 20 }, (_, i) => ({
+const stars = Array.from({ length: 36 }, (_, i) => ({
   left: (i * 37 % 97 + 1) + '%',
   top: (i * 17 % 29 + 2) + '%',
   animationDelay: -i * 1.37 + 's',
   animationDuration: 3 + i % 5 + 's',
 }))
 
-const fireflies = Array.from({ length: 8 }, (_, i) => ({
-  left: (i * 12.1 + 3) + '%',
+const fireflies = Array.from({ length: 13 }, (_, i) => ({
+  left: (i * 7.6 + 2) + '%',
   bottom: (i * 7 % 13 + 2) + '%',
   animationDelay: -i * 2.3 + 's',
   animationDuration: 6 + i % 4 + 's',

@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 function shower(width, height) {
   const rail = height * .77
   const water = height * .635
-  const count = Math.min(280, Math.max(90, width * height / 1800))
+  const count = Math.min(840, Math.max(140, width * height / 2700))
   const drops = Array.from({ length: count }, () => {
     const depth = Math.random() ** 1.5
     const floor = depth < .42 ? water + Math.random() * (rail - water) * .8
@@ -105,35 +105,37 @@ export default function Rain({ rain, paused, night }) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let storm
     let frame
-    let timer
     let last
-    const interval = 1000 / 30
+    // Cap the canvas workload independently of high-refresh gaming displays.
+    const interval = matchMedia('(pointer: coarse)').matches ? 1000 / 30 : 1000 / 48
 
     function draw(now) {
       if (document.hidden) return
       const still = paused || reduced.matches
+      if (!still && now !== last && now - last < interval - 1) {
+        frame = requestAnimationFrame(draw)
+        return
+      }
       const dt = still ? 0 : Math.min(.06, (now - last) / 1000)
       last = now
       intensity.current = still ? Number(rain)
         : Math.min(1, Math.max(0, intensity.current + dt / (rain ? 3 : -1.6)))
       drawRain(ctx, storm, now / 1000, dt, intensity.current, night)
       if (!still && (rain || intensity.current > 0 || storm.impacts.length)) {
-        timer = setTimeout(() => { frame = requestAnimationFrame(draw) }, interval)
+        frame = requestAnimationFrame(draw)
       } else if (!rain) {
         ctx.clearRect(0, 0, layer.width, layer.height)
       }
     }
     function restart() {
-      clearTimeout(timer)
       cancelAnimationFrame(frame)
       if (!storm) return
       last = performance.now()
       draw(last)
     }
     const resize = new ResizeObserver(() => {
-      const scale = Math.max(1, layer.clientWidth / 960)
-      layer.width = Math.max(1, Math.round(layer.clientWidth / scale))
-      layer.height = Math.max(1, Math.round(layer.clientHeight / scale))
+      layer.width = layer.clientWidth
+      layer.height = layer.clientHeight
       storm = shower(layer.width, layer.height)
       restart()
     })
@@ -142,7 +144,6 @@ export default function Rain({ rain, paused, night }) {
     reduced.addEventListener('change', restart)
     return () => {
       resize.disconnect()
-      clearTimeout(timer)
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', restart)
       reduced.removeEventListener('change', restart)

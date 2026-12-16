@@ -79,9 +79,9 @@
   padding: 0;
   border: 0;
   background: transparent;
+  filter: drop-shadow(0 2px 0 #19143380);
   transform: translateX(-100%);
   animation: train-crossing 36s linear infinite;
-  will-change: transform;
 }
 .local-train img {
   display: block;
@@ -181,4 +181,4 @@
   to { transform: translate(2vw, 70cqh) rotate(365deg) scaleY(.5); opacity: 0; }
 }
 
-.night .rainbow { opacity: .35; mask-image: linear-gradient(#0006 48%, transparent); }
+.night .rainbow { filter: saturate(.25) brightness(.78); mix-blend-mode: screen; mask-image: linear-gradient(#0006 48%, transparent); }

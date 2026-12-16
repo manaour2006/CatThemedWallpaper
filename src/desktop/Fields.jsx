@@ -16,12 +16,10 @@ export default function Fields({ paused, night, catchFish }) {
     let lastBrush = 0
     let waterTop
     let grassTop
-    let scale = 1
 
     function resize() {
-      scale = Math.max(1, element.clientWidth / 960)
-      element.width = Math.max(1, Math.round(element.clientWidth / scale))
-      element.height = Math.max(1, Math.round(element.clientHeight / scale))
+      element.width = element.clientWidth
+      element.height = element.clientHeight
       waterTop = element.height * .635
       grassTop = element.height * .81
     }
@@ -75,8 +73,8 @@ export default function Fields({ paused, night, catchFish }) {
 
     function interact(event) {
       const { left, top } = element.getBoundingClientRect()
-      const x = (event.clientX - left) / scale
-      const y = (event.clientY - top) / scale
+      const x = event.clientX - left
+      const y = event.clientY - top
       const start = performance.now()
       if (y >= waterTop && y < element.height * .76 && event.type === 'pointerdown') {
         catchFish()
