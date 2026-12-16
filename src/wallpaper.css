@@ -9,3 +9,9 @@
   width: 100%;
   height: 100%;
 }
+
+.wallpaper-app .discovery {
+  top: 1rem;
+  right: 1rem;
+  bottom: auto;
+}

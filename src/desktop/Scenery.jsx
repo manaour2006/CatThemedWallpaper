@@ -138,15 +138,20 @@ function Cat({ mode, setMode, paused, rain, playing }) {
 
   const label = mode === 'sleep' ? 'Wake cat' : mode === 'follow' ? 'Stop following' : playing ? 'Pause music' : 'Play music'
   return (
-    <button ref={cat} className="rail-cat" data-coat={coat.id} data-mode={mode} data-perched={perched} data-chasing={chasing} aria-label={label} title={`Mochi · ${coat.label}. Click to ${playing ? 'pause' : 'play'} music · Double-tap for menu`}
+    <button ref={cat} className="rail-cat" data-coat={coat.id} data-mode={mode} data-perched={perched} data-chasing={chasing} aria-label={label} title={`Mochi · ${coat.label}. Click to ${playing ? 'pause' : 'play'} music · Double-tap to cuddle · Right-click for menu`}
+      onContextMenu={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        openMenu?.({ left: event.clientX, top: event.clientY })
+      }}
       onClick={() => {
         const now = performance.now()
         if (now - lastTap.current < 280) {
           clearTimeout(tapTimer.current)
           tapTimer.current = null
           lastTap.current = 0
-          const rect = cat.current.getBoundingClientRect()
-          openMenu?.({ left: rect.left + rect.width / 2, top: rect.top })
+          if (mode !== 'walk') setMode('walk')
+          pet('pet')
           return
         }
         lastTap.current = now
@@ -155,7 +160,6 @@ function Cat({ mode, setMode, paused, rain, playing }) {
           tapTimer.current = null
           lastTap.current = 0
           if (mode !== 'walk') setMode('walk')
-          else pet('pet')
           toggleMusic?.()
         }, 260)
       }}>
