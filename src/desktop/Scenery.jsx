@@ -189,7 +189,10 @@ export default function Scenery({ night, paused, mode, setMode, rain, toggleRain
 
   useEffect(() => {
     if (!dusk) return
-    const timer = setTimeout(sunset, 2300)
+    const timer = setTimeout(() => {
+      setDusk(false)
+      sunset()
+    }, 2300)
     return () => clearTimeout(timer)
   }, [dusk, sunset])
 
