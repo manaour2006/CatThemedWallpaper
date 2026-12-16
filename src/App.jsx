@@ -53,40 +53,8 @@ export default function App() {
   }, [storedWeather, weather, setWeather])
 
   const rain = weather === 'rain'
-  const [rainSound, setRainSound] = useState(false)
-  const rainAudio = useRef(null)
-
   function toggleRain() {
     setWeather(rain ? 'clear' : 'rain')
-  }
-
-  const stopRainAudio = useCallback(() => {
-    disposeAudio(rainAudio.current)
-    rainAudio.current = null
-    setRainSound(false)
-  }, [])
-
-  useEffect(() => {
-    if (!rain) stopRainAudio()
-  }, [rain, stopRainAudio])
-
-  async function toggleRainSound() {
-    if (rainAudio.current) {
-      stopRainAudio()
-      return
-    }
-    const audio = new Audio('/audio/rain.wav')
-    audio.loop = true
-    audio.volume = 0.45
-    audio.onplaying = () => setRainSound(true)
-    audio.onpause = () => setRainSound(false)
-    audio.onerror = () => stopRainAudio()
-    rainAudio.current = audio
-    try {
-      await audio.play()
-    } catch {
-      stopRainAudio()
-    }
   }
 
   const [storedTrack, setTrackIndex] = useStored('track', 0)
@@ -109,8 +77,6 @@ export default function App() {
     return () => {
       disposeAudio(musicAudio.current)
       musicAudio.current = null
-      disposeAudio(rainAudio.current)
-      rainAudio.current = null
     }
   }, [])
 
@@ -272,8 +238,6 @@ export default function App() {
     fish,
     pets,
     setCatMode,
-    rainSound,
-    toggleRainSound,
     catchFish,
     openApp,
     toggleMusic,
@@ -338,12 +302,6 @@ export default function App() {
                 Shuffle: {shuffle ? 'On' : 'Off'}
               </button>
               <WeatherControls />
-              {rain && (
-                <button type="button" onClick={toggleRainSound}>
-                  <PixelIcon name="rain" />
-                  {rainSound ? 'Mute rain sounds' : 'Play rain sounds'}
-                </button>
-              )}
               <button type="button" onClick={() => pet('feed')}>
                 <PixelIcon name="fish" />
                 Feed Mochi ({fish})

@@ -78,23 +78,3 @@ export function useSecrets(night, playing, hour, setTheme) {
   }, [unlock, setTheme])
   return { unlocks, unlock, notify, message: messages[0] }
 }
-
-export function chime() {
-  if (!window.AudioContext) return
-  const audio = new AudioContext()
-  const start = audio.currentTime
-  for (const [index, pitch] of [392, 493.88, 587.33, 784].entries()) {
-    const tone = audio.createOscillator()
-    const gain = audio.createGain()
-    const at = start + index * .105
-    tone.type = 'triangle'
-    tone.frequency.value = pitch
-    gain.gain.setValueAtTime(0, at)
-    gain.gain.linearRampToValueAtTime(.065, at + .018)
-    gain.gain.exponentialRampToValueAtTime(.0001, at + .65)
-    tone.connect(gain).connect(audio.destination)
-    tone.start(at)
-    tone.stop(at + .66)
-  }
-  setTimeout(() => audio.close(), 1400)
-}
